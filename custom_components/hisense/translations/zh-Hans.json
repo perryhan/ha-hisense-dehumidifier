@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "海信智能设备",
+        "title": "海信除湿机 CF24BD/UW",
         "description": "使用海信智慧家的手机号和密码登录",
         "data": {
           "username": "海信智慧家登录用户手机号",
@@ -10,11 +10,11 @@
         }
       },
       "home": {
-        "title": "海信智能设备",
+        "title": "海信除湿机 CF24BD/UW",
         "description": "选择家庭"
       },
       "device": {
-        "title": "海信智能设备",
+        "title": "海信除湿机 CF24BD/UW",
         "description": "选择需要添加的设备（可多选）"
       }
     },
@@ -135,5 +135,5 @@
       }
     }
   },
-  "title": "海信智能设备"
+  "title": "海信除湿机 CF24BD/UW"
 }

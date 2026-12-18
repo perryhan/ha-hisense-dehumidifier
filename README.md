@@ -1,6 +1,6 @@
-# 海信除湿机 · Hisense Dehumidifier for Home Assistant
+# 海信除湿机 CF24BD/UW · Hisense Dehumidifier for Home Assistant
 
-把**海信 CF24BD/UW 除湿机**通过海信智慧家云端接入 Home Assistant 的集成。基于 [manymuch/HisenseHA](https://github.com/manymuch/HisenseHA)（MIT）修改，保留原仓库的空调、冰箱支持，**除湿机部分按真机实测重写了指令映射**。
+把**海信 CF24BD/UW 除湿机**（仅此型号实测）通过海信智慧家云端接入 Home Assistant 的集成。基于 [manymuch/HisenseHA](https://github.com/manymuch/HisenseHA)（MIT）修改，保留原仓库的空调、冰箱支持，**除湿机部分按真机实测重写了指令映射**。
 
 > 域名 `hisense`，与上游一致。已安装上游 HisenseHA 的用户请先在 HACS 中卸载上游版本，再安装本仓库，避免两个仓库同时管理同一集成。
 
@@ -9,8 +9,8 @@
 ### 通过 HACS
 
 1. HACS → 集成 → 右上角菜单 → **自定义存储库（Custom repositories）**
-2. 填 `https://github.com/perryhan/ha-hisense`，类别选 **Integration**，添加
-3. 搜索 **Hisense Smart Devices** → 下载 → 重启 Home Assistant
+2. 填 `https://github.com/perryhan/ha-hisense-dehumidifier`，类别选 **Integration**，添加
+3. 搜索 **Hisense Dehumidifier CF24BD/UW** → 下载 → 重启 Home Assistant
 
 ### 通过 Home Assistant 2026.11+ 内置的 Marketplace
 
@@ -20,7 +20,7 @@
 
 把 `custom_components/hisense/` 整个复制到 HA 配置目录的 `custom_components/` 下，重启 HA。
 
-安装后：设置 → 设备与服务 → 添加集成 → 搜索 **Hisense Smart Devices** → 填海信智慧家的手机号与密码 → 选家庭 → 勾选除湿机。
+安装后：设置 → 设备与服务 → 添加集成 → 搜索 **Hisense Dehumidifier CF24BD/UW** → 填海信智慧家的手机号与密码 → 选家庭 → 勾选除湿机。
 
 ## 除湿机实体（真机实测）
 

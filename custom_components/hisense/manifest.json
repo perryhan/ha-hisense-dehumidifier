@@ -1,14 +1,14 @@
 {
   "domain": "hisense",
-  "name": "Hisense Smart Devices",
+  "name": "Hisense Dehumidifier CF24BD/UW",
   "codeowners": [
     "@perryhan"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/perryhan/ha-hisense",
+  "documentation": "https://github.com/perryhan/ha-hisense-dehumidifier",
   "integration_type": "device",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/perryhan/ha-hisense/issues",
+  "issue_tracker": "https://github.com/perryhan/ha-hisense-dehumidifier/issues",
   "requirements": [],
-  "version": "1.8.0"
+  "version": "1.8.1"
 }

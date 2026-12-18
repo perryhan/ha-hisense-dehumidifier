@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "HiSense Smart Device",
+        "title": "Hisense Dehumidifier CF24BD/UW",
         "description": "Login with App username and password",
         "data": {
           "username": "App login username, could be the phone number",
@@ -10,11 +10,11 @@
         }
       },
       "home": {
-        "title": "HiSense Smart Device",
+        "title": "Hisense Dehumidifier CF24BD/UW",
         "description": "Select your home"
       },
       "device": {
-        "title": "HiSense Smart Device",
+        "title": "Hisense Dehumidifier CF24BD/UW",
         "description": "Select your device(s)"
       }
     },
@@ -135,5 +135,5 @@
       }
     }
   },
-  "title": "Hisense Smart Device"
+  "title": "Hisense Dehumidifier CF24BD/UW"
 }
