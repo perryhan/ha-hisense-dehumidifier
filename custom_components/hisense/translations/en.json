@@ -24,8 +24,7 @@
       "no_devices": "No supported Hisense devices were found",
       "no_homes": "No homes were found for this account",
       "unknown": "An unknown error occurred"
-    },
-    "title": "Hisense Smart Device"
+    }
   },
   "device": {
     "hisense_ac": {
@@ -118,11 +117,7 @@
         "name": "Target Humidity"
       },
       "dehumidifier_water_level": {
-        "name": "Water Level",
-        "state": {
-          "正常": "Normal",
-          "已满": "Full"
-        }
+        "name": "Water Level"
       }
     },
     "select": {
@@ -139,5 +134,6 @@
         "name": "Fan Speed"
       }
     }
-  }
+  },
+  "title": "Hisense Smart Device"
 }
