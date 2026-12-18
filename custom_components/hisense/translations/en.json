@@ -1,0 +1,143 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HiSense Smart Device",
+        "description": "Login with App username and password",
+        "data": {
+          "username": "App login username, could be the phone number",
+          "password": "App login password, if not available set it in the app first"
+        }
+      },
+      "home": {
+        "title": "HiSense Smart Device",
+        "description": "Select your home"
+      },
+      "device": {
+        "title": "HiSense Smart Device",
+        "description": "Select your device(s)"
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to the device",
+      "invalid_auth": "Failed to login",
+      "no_devices": "No supported Hisense devices were found",
+      "no_homes": "No homes were found for this account",
+      "unknown": "An unknown error occurred"
+    },
+    "title": "Hisense Smart Device"
+  },
+  "device": {
+    "hisense_ac": {
+      "name": "Hisense AC"
+    },
+    "hisense_fridge": {
+      "name": "Hisense Fridge"
+    },
+    "hisense_dehumidifier": {
+      "name": "Hisense Dehumidifier"
+    }
+  },
+  "entity": {
+    "climate": {
+      "thermostat": {
+        "name": "Climate"
+      },
+      "fridge_climate": {
+        "name": "Fridge Control"
+      }
+    },
+    "switch": {
+      "screen_panel": {
+        "name": "Screen panel"
+      },
+      "auxiliary_heat": {
+        "name": "Auxiliary heat"
+      },
+      "dehumidifier_power": {
+        "name": "Power"
+      }
+    },
+    "button": {
+      "force_update": {
+        "name": "Force refresh"
+      },
+      "refresh_token": {
+        "name": "Refresh token"
+      }
+    },
+    "number": {
+      "climate_min_temp": {
+        "name": "Thermostat min temperature"
+      },
+      "climate_max_temp": {
+        "name": "Thermostat max temperature"
+      },
+      "refrigerator_temp_control": {
+        "name": "Refrigerator Temp Control"
+      },
+      "freeze_temp_control": {
+        "name": "Freezer Temp Control"
+      },
+      "dehumidifier_target_humidity": {
+        "name": "Target Humidity"
+      }
+    },
+    "sensor": {
+      "refrigerator_set_temperature": {
+        "name": "Refrigerator Set Temperature"
+      },
+      "freeze_set_temperature": {
+        "name": "Freeze Set Temperature"
+      },
+      "refrigerator_real_temperature": {
+        "name": "Refrigerator Real Temperature"
+      },
+      "freeze_real_temperature": {
+        "name": "Freeze Real Temperature"
+      },
+      "variation_real_temperature": {
+        "name": "Variation Real Temperature"
+      },
+      "work_mode": {
+        "name": "Work Mode"
+      },
+      "variation_mode": {
+        "name": "Variation Mode"
+      },
+      "ambient_temperature": {
+        "name": "Ambient Temperature"
+      },
+      "dehumidifier_current_humidity": {
+        "name": "Current Humidity"
+      },
+      "dehumidifier_pm25": {
+        "name": "PM2.5"
+      },
+      "dehumidifier_target_humidity_sensor": {
+        "name": "Target Humidity"
+      },
+      "dehumidifier_water_level": {
+        "name": "Water Level",
+        "state": {
+          "正常": "Normal",
+          "已满": "Full"
+        }
+      }
+    },
+    "select": {
+      "work_mode_select": {
+        "name": "Work Mode Select"
+      },
+      "variation_mode_select": {
+        "name": "Variable Zone Mode Select"
+      },
+      "dehumidifier_mode_select": {
+        "name": "Dehumidifier Mode"
+      },
+      "dehumidifier_fan_speed_select": {
+        "name": "Fan Speed"
+      }
+    }
+  }
+}

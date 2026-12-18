@@ -1,0 +1,14 @@
+{
+  "domain": "hisense",
+  "name": "Hisense Smart Devices",
+  "codeowners": [
+    "@perryhan"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/perryhan/ha-hisense",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/perryhan/ha-hisense/issues",
+  "requirements": [],
+  "version": "1.8.0"
+}
