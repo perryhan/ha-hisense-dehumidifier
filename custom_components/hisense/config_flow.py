@@ -117,7 +117,7 @@ class HisenseConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     for device_id in device_ids
                 ]
                 return self.async_create_entry(
-                    title="Hisense Dehumidifier CF24BD/UW",
+                    title="Hisense Dehumidifier",
                     data={"devices": devices}
                 )
 

@@ -2,16 +2,16 @@
   "config": {
     "step": {
       "user": {
-        "title": "海信除湿机 CF24BD/UW (Hisense Dehumidifier)",
+        "title": "海信除湿机 (Hisense Dehumidifier)",
         "description": "使用海信智慧家账号密码登录"
       },
       "home": {
-        "title": "海信除湿机 CF24BD/UW",
+        "title": "海信除湿机",
         "description": "选择家庭"
       },
       "device": {
-        "title": "海信除湿机 CF24BD/UW",
-        "description": "选择要添加的海信除湿机（本集成仅支持 CF24BD/UW）"
+        "title": "海信除湿机",
+        "description": "选择要添加的海信除湿机。CF24BD/UW 已完整实测；其他型号尽力支持，读数可能不准确。"
       },
       "password": {
         "title": "账号密码登录",
@@ -25,7 +25,7 @@
     "error": {
       "cannot_connect": "无法连接到设备",
       "invalid_auth": "登录失败",
-      "no_devices": "本集成仅支持海信除湿机 CF24BD/UW，账号下没有找到除湿机",
+      "no_devices": "账号下没有找到除湿机",
       "no_homes": "此账号下没有找到家庭",
       "unknown": "发生未知错误"
     }
@@ -139,5 +139,5 @@
       }
     }
   },
-  "title": "海信除湿机 CF24BD/UW"
+  "title": "海信除湿机"
 }

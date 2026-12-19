@@ -1,6 +1,6 @@
 {
   "domain": "hisense",
-  "name": "海信除湿机 CF24BD/UW (Hisense Dehumidifier)",
+  "name": "海信除湿机 (Hisense Dehumidifier)",
   "codeowners": [
     "@perryhan"
   ],
@@ -10,5 +10,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/perryhan/ha-hisense-dehumidifier/issues",
   "requirements": [],
-  "version": "1.9.4"
+  "version": "1.9.5"
 }
