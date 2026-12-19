@@ -14,14 +14,14 @@ class HisenseConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._access_token = None
         self._refresh_token = None
         self._device_info = None
-        self._mobile_phone = None
 
     async def async_step_user(self, user_input=None):
-        """Ask whether to log in with an SMS code or with username/password."""
-        return self.async_show_menu(
-            step_id="user",
-            menu_options=["password", "sms"],
-        )
+        """Start directly with username/password login.
+
+        Hisense SMS code redemption (/mobile/se/loginByAuthCode) is broken
+        server-side for third-party clients, so no SMS menu is offered.
+        """
+        return await self.async_step_password(user_input)
 
     async def _async_after_login(self, client, token_pair):
         """Continue to home selection once a token pair has been obtained."""
@@ -68,54 +68,6 @@ class HisenseConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_PASSWORD): str,
                 }
             ),
-            errors=errors,
-        )
-
-    async def async_step_sms(self, user_input=None):
-        """Send an SMS verification code to the phone number."""
-        errors = {}
-        if user_input is not None:
-            phone = str(user_input["mobile_phone"]).strip()
-            session = async_get_clientsession(self.hass)
-            hisense_login = HiSenseLogin(session=session)
-            try:
-                sent = await hisense_login.send_sms_code(phone)
-            except Exception:
-                sent = False
-            if sent:
-                self._mobile_phone = phone
-                return await self.async_step_sms_verify()
-            errors["base"] = "sms_send_failed"
-
-        return self.async_show_form(
-            step_id="sms",
-            data_schema=vol.Schema({vol.Required("mobile_phone"): str}),
-            errors=errors,
-        )
-
-    async def async_step_sms_verify(self, user_input=None):
-        """Exchange the SMS code for an access/refresh token pair."""
-        errors = {}
-        if user_input is not None:
-            session = async_get_clientsession(self.hass)
-            hisense_login = HiSenseLogin(session=session)
-            try:
-                token_pair = await hisense_login.login_by_sms_code(
-                    self._mobile_phone, str(user_input["auth_code"]).strip()
-                )
-            except Exception:
-                token_pair = None
-            if not token_pair:
-                errors["base"] = "invalid_code"
-            elif await self._async_after_login(hisense_login, token_pair):
-                return await self.async_step_home()
-            else:
-                errors["base"] = getattr(self, "_after_login_error", "cannot_connect")
-
-        return self.async_show_form(
-            step_id="sms_verify",
-            data_schema=vol.Schema({vol.Required("auth_code"): str}),
-            description_placeholders={"mobile_phone": self._mobile_phone or ""},
             errors=errors,
         )
 
