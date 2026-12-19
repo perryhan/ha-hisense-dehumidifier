@@ -122,7 +122,11 @@ class HiSenseLogin:
         url = 'https://portal-account.hismarttv.com/mobile/se/sendauthcode'
         body = {
             'mobilePhone': _sms_encrypt_phone(mobile_phone),
-            'accCategory': '',
+            # Matches loginByAuthCode and official H5 (serverCode 9501 -> newhxaj);
+            # empty accCategory made the server send a 聚好看 (mvod) code that cannot be redeemed here.
+            'accCategory': 'newhxaj',
+            'serverCode': '9501',
+            'termType': 2,
             'ottTVControlParty': '',
             'baseMedia': '',
             'sourceType': 2,
