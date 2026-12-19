@@ -3,10 +3,10 @@
     "step": {
       "user": {
         "title": "Hisense Dehumidifier CF24BD/UW",
-        "description": "Login with App username and password",
-        "data": {
-          "username": "App login username, could be the phone number",
-          "password": "App login password, if not available set it in the app first"
+        "description": "Choose a login method",
+        "menu_options": {
+          "password": "Account & password",
+          "sms": "SMS verification code"
         }
       },
       "home": {
@@ -16,6 +16,28 @@
       "device": {
         "title": "Hisense Dehumidifier CF24BD/UW",
         "description": "Select your device(s)"
+      },
+      "password": {
+        "title": "Password login",
+        "description": "Login with App username and password",
+        "data": {
+          "username": "App login username, could be the phone number",
+          "password": "App login password, if not available set it in the app first"
+        }
+      },
+      "sms": {
+        "title": "SMS code login",
+        "description": "Enter the phone number used in the Hisense app; an SMS code will be sent",
+        "data": {
+          "mobile_phone": "Mobile phone number"
+        }
+      },
+      "sms_verify": {
+        "title": "Enter SMS code",
+        "description": "Enter the verification code sent to {mobile_phone}",
+        "data": {
+          "auth_code": "SMS verification code"
+        }
       }
     },
     "error": {
@@ -23,7 +45,9 @@
       "invalid_auth": "Failed to login",
       "no_devices": "No supported Hisense devices were found",
       "no_homes": "No homes were found for this account",
-      "unknown": "An unknown error occurred"
+      "unknown": "An unknown error occurred",
+      "sms_send_failed": "Failed to send SMS code, please check the number and try again",
+      "invalid_code": "Wrong or expired verification code"
     }
   },
   "device": {

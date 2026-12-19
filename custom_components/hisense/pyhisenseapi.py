@@ -1,6 +1,8 @@
 from collections import Counter
 from copy import deepcopy
 import time
+import base64
+import json
 import logging
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,6 +43,32 @@ def _device_select_label(device: dict, device_id: str) -> str:
     if device_name:
         return device_name
     return device_id
+
+
+# --- Hisense portal SMS-login signing (verified against official H5 app.js v7.12.0-1) ---
+_SMS_APP_KEY = 'commonweb'
+_SMS_SECRET = 'MORZRbkuiWxjp+SM4vR_GxY4pZxLZ6rn'
+
+def _sms_encrypt_phone(phone):
+    """AES-256-CBC/PKCS7 encrypt the phone number exactly as the H5 login page does."""
+    from .hisense_crypto import aes256_cbc_encrypt
+    return base64.b64encode(aes256_cbc_encrypt(str(phone).encode(), _SMS_SECRET.encode(), _SMS_SECRET[:16].encode())).decode()
+
+def _sms_prepare(body):
+    """Return (raw_json_bytes, headers); the exact same bytes are signed and sent."""
+    import hashlib
+    raw = json.dumps(body, separators=(',', ':'), ensure_ascii=False).encode()
+    sign = base64.b64encode(hashlib.md5(raw + _SMS_SECRET.encode()).digest()).decode()
+    headers = {'Content-Type': 'application/json; charset=UTF-8', 'Accept': '*/*',
+               'appKey': _SMS_APP_KEY, 'X-Sign-For': sign}
+    return raw, headers
+
+def _sms_sign_value(body, method):
+    """X-Sign-For = base64(MD5(compact JSON body + secret)); no HMAC."""
+    return _sms_prepare(body)[1]['X-Sign-For']
+
+def _sms_sign_headers(body, method):
+    return _sms_prepare(body)[1]
 
 
 class HiSenseLogin:
@@ -87,6 +115,55 @@ class HiSenseLogin:
                 return access_token, refresh_token
             else:
                 return None
+
+
+    async def send_sms_code(self, mobile_phone):
+        """Send an SMS verification code via Hisense portal (returns True when accepted)."""
+        url = 'https://portal-account.hismarttv.com/mobile/se/sendauthcode'
+        body = {
+            'mobilePhone': _sms_encrypt_phone(mobile_phone),
+            'accCategory': '',
+            'ottTVControlParty': '',
+            'baseMedia': '',
+            'sourceType': 2,
+        }
+        raw, headers = _sms_prepare(body)
+        async with self.session.post(url, headers=headers, data=raw) as response:
+            result = await response.json()
+            data = result.get('data', result)
+            try:
+                code = int(data.get('resultCode', result.get('resultCode', -1)))
+            except (TypeError, ValueError):
+                return False
+            return code in (0, 100000)
+
+    async def login_by_sms_code(self, mobile_phone, auth_code):
+        """Exchange an SMS code for (access_token, refresh_token)."""
+        url = 'https://portal-account.hismarttv.com/mobile/se/loginByAuthCode'
+        body = {
+            'mobilePhone': _sms_encrypt_phone(mobile_phone),
+            'authCode': str(auth_code),
+            'sourceType': 1,
+            'version': '7.5',
+            'serverCode': '9501',
+            'accCategory': 'newhxaj',
+            'termType': 2,
+        }
+        raw, headers = _sms_prepare(body)
+        async with self.session.post(url, headers=headers, data=raw) as response:
+            result = await response.json()
+            data = result.get('data', result)
+            try:
+                code = int(data.get('resultCode', result.get('resultCode', -1)))
+            except (TypeError, ValueError):
+                return None
+            if code in (0, 100000):
+                info = data.get('tokenInfo', {})
+                token = info.get('token')
+                refresh = info.get('refreshToken')
+                if token and refresh:
+                    return token, refresh
+            return None
 
     async def get_home_select_options(self, access_token):
         """Return mapping home_id -> display name for config flow UI."""

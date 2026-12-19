@@ -3,10 +3,10 @@
     "step": {
       "user": {
         "title": "海信除湿机 CF24BD/UW",
-        "description": "使用海信智慧家的手机号和密码登录",
-        "data": {
-          "username": "海信智慧家登录用户手机号",
-          "password": "如果没有登录密码请先去海信智慧家App里设置一个"
+        "description": "选择登录方式",
+        "menu_options": {
+          "password": "账号密码登录",
+          "sms": "短信验证码登录"
         }
       },
       "home": {
@@ -16,6 +16,28 @@
       "device": {
         "title": "海信除湿机 CF24BD/UW",
         "description": "选择需要添加的设备（可多选）"
+      },
+      "password": {
+        "title": "账号密码登录",
+        "description": "使用海信智慧家的手机号和密码登录",
+        "data": {
+          "username": "海信智慧家登录用户手机号",
+          "password": "如果没有登录密码请先去海信智慧家App里设置一个"
+        }
+      },
+      "sms": {
+        "title": "短信验证码登录",
+        "description": "输入海信智慧家 App 里使用的手机号，将收到一条短信验证码",
+        "data": {
+          "mobile_phone": "手机号"
+        }
+      },
+      "sms_verify": {
+        "title": "输入验证码",
+        "description": "请输入发送到 {mobile_phone} 的短信验证码",
+        "data": {
+          "auth_code": "短信验证码"
+        }
       }
     },
     "error": {
@@ -23,7 +45,9 @@
       "invalid_auth": "登录失败",
       "no_devices": "没有找到支持的海信设备",
       "no_homes": "此账号下没有找到家庭",
-      "unknown": "发生未知错误"
+      "unknown": "发生未知错误",
+      "sms_send_failed": "验证码发送失败，请检查手机号后重试",
+      "invalid_code": "验证码错误或已过期"
     }
   },
   "device": {
