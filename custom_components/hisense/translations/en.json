@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Hisense Dehumidifier CF24BD/UW",
+        "title": "海信除湿机 CF24BD/UW (Hisense Dehumidifier)",
         "description": "Login with your Hisense app account"
       },
       "home": {
@@ -11,7 +11,7 @@
       },
       "device": {
         "title": "Hisense Dehumidifier CF24BD/UW",
-        "description": "Select your device(s)"
+        "description": "Select your Hisense dehumidifier (CF24BD/UW only)"
       },
       "password": {
         "title": "Password login",
@@ -25,7 +25,7 @@
     "error": {
       "cannot_connect": "Unable to connect to the device",
       "invalid_auth": "Failed to login",
-      "no_devices": "No supported Hisense devices were found",
+      "no_devices": "This integration only supports the Hisense Dehumidifier CF24BD/UW. No dehumidifier was found in this account.",
       "no_homes": "No homes were found for this account",
       "unknown": "An unknown error occurred"
     }

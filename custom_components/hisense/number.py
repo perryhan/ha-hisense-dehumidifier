@@ -14,6 +14,10 @@ from .entity import HisenseEntity
 # 与 select 一致的指令保持窗口
 COMMAND_HOLD_SECONDS = 60
 
+# 除湿机目标湿度设置后的短保持窗口：设备云端 index[5] 同步有延迟，
+# 指令成功后立即回读可能拿到旧值，短时间内以命令值显示，避免"设置后回弹"。
+DEHUMIDIFIER_COMMAND_HOLD_SECONDS = 12
+
 CLIMATE_LIMIT_DESCRIPTIONS: tuple[NumberEntityDescription, ...] = (
     NumberEntityDescription(
         key="climate_min_temp",
@@ -228,14 +232,34 @@ class HisenseDehumidifierHumidityNumber(HisenseEntity, NumberEntity):
 
     @property
     def available(self) -> bool:
-        # 关机或水箱已满时设备本身不接受指令，实体置为不可用
+        # 关机、水箱已满或模式不是「正常」时设备不接受目标湿度指令，实体置为不可用
         if self.status.get("water_tank_full", False):
             return False
-        return self.status.get("power_on", False)
+        if not self.status.get("power_on", False):
+            return False
+        return self.status.get("mode") == "normal"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str]:
+        """说明实体为何不可用，便于前端定位。"""
+        mode = self.status.get("mode")
+        if self.status.get("water_tank_full", False):
+            return {"reason": "水箱已满"}
+        if not self.status.get("power_on", False):
+            return {"reason": "设备未开机"}
+        if mode != "normal":
+            mode_name = {"dry": "干衣", "smart": "智能"}.get(mode, str(mode))
+            return {"reason": f"当前是「{mode_name}」模式，请先切换到「正常」模式才能设置目标湿度"}
+        return {}
 
     @property
     def native_value(self) -> float | None:
-        # 不再使用指令保持窗口掩盖真实回读；一律显示云端当前状态
+        # 设置后短窗口内显示命令值，规避云端 index[5] 同步延迟导致的回弹。
+        if (
+            self._commanded_value is not None
+            and (time.monotonic() - self._commanded_at) < DEHUMIDIFIER_COMMAND_HOLD_SECONDS
+        ):
+            return float(self._commanded_value)
         val = self.status.get("target_humidity")
         if val is not None:
             return float(val)
@@ -259,6 +283,8 @@ class HisenseDehumidifierHumidityNumber(HisenseEntity, NumberEntity):
         if not success:
             raise HomeAssistantError("Failed to set dehumidifier target humidity")
 
-        # client 内部已重新读取云端当前状态，这里直接以回读结果刷新实体
+        # 记录命令值与时间，短保持窗口内以命令值显示，等云端同步后再切回真实回读
+        self._commanded_value = v
+        self._commanded_at = time.monotonic()
         self.coordinator.async_update_from_client()
         await self.coordinator.async_request_refresh()

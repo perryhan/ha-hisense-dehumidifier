@@ -1,9 +1,12 @@
+import logging
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers import config_validation as cv
 from .const import DOMAIN, CONF_USERNAME, CONF_PASSWORD
 from .pyhisenseapi import HiSenseLogin
+
+_LOGGER = logging.getLogger(__name__)
 
 class HisenseConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -51,7 +54,8 @@ class HisenseConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 token_pair = await hisense_login.login(
                     user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
                 )
-            except Exception:
+            except Exception as exc:
+                _LOGGER.exception("Hisense password login error: %s", exc)
                 token_pair = None
             if not token_pair:
                 errors["base"] = "invalid_auth"

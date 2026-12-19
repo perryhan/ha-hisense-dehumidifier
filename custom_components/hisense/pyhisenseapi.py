@@ -79,43 +79,36 @@ class HiSenseLogin:
         return int(time.time() * 1000)
 
     async def login(self, username, password):
-        timestamp = self.get_timestamp()
-        url='https://portal-account.hismarttv.com/mobile/signon'
-        headers = {
-            'Content-Type': 'application/json;charset=utf-8',
-        }
-        data = {
-            'pdateTime': '0',
-            'version': '1.0',
-            'deviceType': '2',
-            'appType': '100',
-            'versionCode': '101',
-            'adaptertRank': '3098',
-            'deviceType':'1',
-            'distributeId':'2001',
-            'loginName': username,
-            'serverCode':'9501',
-            'signature': password,
-        }
-        params = {
-            'lastUpdateTime': '0',
-            'version': '1.0',
-            'deviceType': '2',
-            'appType': '100',
-            'versionCode': '101',
-            'adaptertRank': '4130',
-            '_': str(timestamp),
-        }
-        async with self.session.post(url, headers=headers, json=data, params=params) as response:
-            result = await response.json()
-            result_code = result["data"]["resultCode"]
-            if result_code == 0:
-                access_token = result["data"]["tokenInfo"]["token"]
-                refresh_token = result["data"]["tokenInfo"]["refreshToken"]
-                return access_token, refresh_token
-            else:
-                return None
+        """Sign in with account+password via official /mobile/se/signon.
 
+        loginName and signature are AES-256-CBC encrypted with the appKey
+        secret, and the compact-JSON body is signed exactly as the
+        official H5 login bundle (v7.12.0-1) does."""
+        url = 'https://portal-account.hismarttv.com/mobile/se/signon'
+        body = {
+            'loginName': _sms_encrypt_phone(username),
+            'signature': _sms_encrypt_phone(password),
+            'serverCode': '9501',
+            'distributeId': '2001',
+        }
+        raw, headers = _sms_prepare(body)
+        params = {
+            'lastUpdateTime': '0', 'version': '1.0', 'deviceType': '2',
+            'appType': '100', 'versionCode': '101', 'adaptertRank': '4130',
+            '_': str(self.get_timestamp()),
+        }
+        async with self.session.post(url, data=raw, headers=headers, params=params) as response:
+            result = await response.json()
+            data = result.get("data", {}) if isinstance(result, dict) else {}
+            result_code = data.get("resultCode")
+            _LOGGER.warning("Hisense signon http=%s resultCode=%s errorCode=%s dataKeys=%s",
+                            response.status, result_code, data.get("errorCode"),
+                            list(data.keys()) if isinstance(data, dict) else None)
+            if result_code == 0:
+                token_info = data.get("tokenInfo", {})
+                return token_info.get("token"), token_info.get("refreshToken")
+            _LOGGER.warning("Hisense signon failed errorDesc=%s", data.get("errorDesc"))
+            return None
 
     async def send_sms_code(self, mobile_phone):
         """Send an SMS verification code via Hisense portal (returns True when accepted)."""
@@ -251,7 +244,7 @@ class HiSenseLogin:
                 return None
 
     async def get_all_devices(self, access_token, home_id, refresh_token):
-        """Return all supported devices (空调 / 冰箱 / 除湿机) with type info."""
+        """仅返回海信除湿机 CF24BD/UW；本集成不支持空调/冰箱等其他设备。"""
         timestamp = self.get_timestamp()
         url = 'https://api-wg.hismarttv.com/wg/dm/getHomeDeviceList'
         headers = {
@@ -289,6 +282,11 @@ class HiSenseLogin:
                 device_type = _device_type_from_name(device_type_name)
                 did = device.get("deviceId")
                 wifi_id = device.get("wifiId")
+                # 本集成只做除湿机：空调/冰箱虽有上游代码，但索引与指令从未验证，
+                # 不在此集成中暴露，避免误添加后控制无效。
+                if device_type != "除湿机":
+                    continue
+
                 if (
                     device_type is None
                     or not isinstance(did, str)
