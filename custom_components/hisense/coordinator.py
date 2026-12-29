@@ -11,7 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
-from .pyhisenseapi import HiSenseAC, HiSenseFridge, HiSenseDehumidifier
+from .pyhisenseapi import HiSenseDehumidifier
 
 import logging
 
@@ -19,26 +19,22 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class HisenseDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Coordinator for a single Hisense device (AC / Fridge / Dehumidifier)."""
+    """Coordinator for a single verified Hisense dehumidifier."""
 
     def __init__(
         self,
         hass: HomeAssistant,
-        client: HiSenseAC | HiSenseFridge | HiSenseDehumidifier,
-        device_type: str = "空调",
+        client: HiSenseDehumidifier,
         config_entry: ConfigEntry | None = None,
     ) -> None:
         """Initialize the coordinator."""
         self.client = client
-        self.device_type = device_type
-        # 除湿机状态刷新加快到 10 秒，其它设备维持 30 秒
-        interval = timedelta(seconds=10) if device_type == "除湿机" else timedelta(seconds=30)
         super().__init__(
             hass,
             _LOGGER,
             config_entry=config_entry,
             name=f"{DOMAIN}_{client.device_id}",
-            update_interval=interval,
+            update_interval=timedelta(seconds=10),
         )
 
     async def _async_setup(self) -> None:
@@ -56,9 +52,9 @@ class HisenseDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             status = await self.client.check_status()
         except Exception as err:
-            raise UpdateFailed(f"Failed to fetch Hisense {self.device_type} status") from err
+            raise UpdateFailed("Failed to fetch Hisense dehumidifier status") from err
         if not status:
-            raise UpdateFailed(f"Failed to fetch Hisense {self.device_type} status")
+            raise UpdateFailed("Failed to fetch Hisense dehumidifier status")
         await self._async_handle_water_tank_alert(status)
         return status
 
@@ -69,8 +65,6 @@ class HisenseDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         1. HA 内部持久通知（侧边栏铃铛，倒水后自动消失）
         2. 手机推送（HA Companion App，需已登录并开启通知）
         """
-        if self.device_type != "除湿机":
-            return
         full_now = bool(status.get("water_tank_full", False))
         full_before = bool((self.data or {}).get("water_tank_full", False))
         if full_now == full_before:
@@ -108,7 +102,11 @@ class HisenseDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     )
                     _LOGGER.info("Water tank alert pushed via notify.%s", service_name)
                 except Exception as err:  # noqa: BLE001
-                    _LOGGER.warning("Water tank push failed via %s: %s", service_name, err)
+                    _LOGGER.warning(
+                        "Water tank push failed via %s (%s)",
+                        service_name,
+                        type(err).__name__,
+                    )
         else:
             persistent_notification.async_dismiss(self.hass, notification_id)
 

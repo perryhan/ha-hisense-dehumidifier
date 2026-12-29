@@ -9,7 +9,7 @@ from homeassistant.util import slugify
 
 from .const import DOMAIN
 from .coordinator import HisenseDataUpdateCoordinator
-from .pyhisenseapi import HiSenseAC, HiSenseFridge, HiSenseDehumidifier
+from .pyhisenseapi import HiSenseDehumidifier
 
 
 class HisenseEntity(CoordinatorEntity[HisenseDataUpdateCoordinator]):
@@ -37,7 +37,7 @@ class HisenseEntity(CoordinatorEntity[HisenseDataUpdateCoordinator]):
             self._attr_icon = icon
 
     @property
-    def client(self) -> HiSenseAC | HiSenseFridge | HiSenseDehumidifier:
+    def client(self) -> HiSenseDehumidifier:
         """Return the device API client."""
         return self.coordinator.client
 
@@ -49,23 +49,13 @@ class HisenseEntity(CoordinatorEntity[HisenseDataUpdateCoordinator]):
     @property
     def device_info(self):
         """Return Home Assistant device registry info."""
-        device_type = self.coordinator.device_type
         device_name = getattr(self.client, "device_name", "")
-
-        if device_type == "冰箱":
-            translation_key = "hisense_fridge"
-            name = device_name if device_name else "Hisense Fridge"
-        elif device_type == "除湿机":
-            translation_key = "hisense_dehumidifier"
-            name = device_name if device_name else "Hisense Dehumidifier"
-        else:
-            translation_key = "hisense_ac"
-            name = device_name if device_name else "Hisense AC"
+        name = device_name if device_name else "Hisense Dehumidifier"
 
         return {
             "identifiers": {(DOMAIN, self.client.device_id)},
             "name": name,
-            "translation_key": translation_key,
+            "translation_key": "hisense_dehumidifier",
             "manufacturer": "Hisense",
             "model": device_name,
             "serial_number": self.client.device_id,

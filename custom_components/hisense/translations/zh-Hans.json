@@ -11,7 +11,7 @@
       },
       "device": {
         "title": "海信除湿机",
-        "description": "选择要添加的海信除湿机。CF24BD/UW 已完整实测；其他型号尽力支持，读数可能不准确。"
+        "description": "选择要添加的海信除湿机。仅 CF24BD/UW 可写控制；其他型号只读。"
       },
       "password": {
         "title": "账号密码登录",
@@ -31,32 +31,12 @@
     }
   },
   "device": {
-    "hisense_ac": {
-      "name": "海信空调"
-    },
-    "hisense_fridge": {
-      "name": "海信冰箱"
-    },
     "hisense_dehumidifier": {
       "name": "海信除湿机"
     }
   },
   "entity": {
-    "climate": {
-      "thermostat": {
-        "name": "空调"
-      },
-      "fridge_climate": {
-        "name": "冰箱控制"
-      }
-    },
     "switch": {
-      "screen_panel": {
-        "name": "显示屏"
-      },
-      "auxiliary_heat": {
-        "name": "电辅热"
-      },
       "dehumidifier_power": {
         "name": "电源"
       }
@@ -70,47 +50,11 @@
       }
     },
     "number": {
-      "climate_min_temp": {
-        "name": "最低温度"
-      },
-      "climate_max_temp": {
-        "name": "最高温度"
-      },
-      "refrigerator_temp_control": {
-        "name": "冷藏室温度设置"
-      },
-      "freeze_temp_control": {
-        "name": "冷冻室温度设置"
-      },
       "dehumidifier_target_humidity": {
         "name": "目标湿度"
       }
     },
     "sensor": {
-      "refrigerator_set_temperature": {
-        "name": "冷藏室设置温度"
-      },
-      "freeze_set_temperature": {
-        "name": "冷冻室设置温度"
-      },
-      "refrigerator_real_temperature": {
-        "name": "冷藏室实际温度"
-      },
-      "freeze_real_temperature": {
-        "name": "冷冻室实际温度"
-      },
-      "variation_real_temperature": {
-        "name": "变温室实际温度"
-      },
-      "work_mode": {
-        "name": "工作模式"
-      },
-      "variation_mode": {
-        "name": "变温空间模式"
-      },
-      "ambient_temperature": {
-        "name": "环境温度"
-      },
       "dehumidifier_current_humidity": {
         "name": "当前湿度"
       },
@@ -125,12 +69,6 @@
       }
     },
     "select": {
-      "work_mode_select": {
-        "name": "工作模式选择"
-      },
-      "variation_mode_select": {
-        "name": "变温空间模式选择"
-      },
       "dehumidifier_mode_select": {
         "name": "除湿模式"
       },

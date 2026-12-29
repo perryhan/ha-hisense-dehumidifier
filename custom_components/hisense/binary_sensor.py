@@ -22,12 +22,9 @@ DEHUMIDIFIER_BINARY_SENSOR_DESCRIPTIONS: tuple[BinarySensorEntityDescription, ..
 
 async def async_setup_entry(hass, config_entry, async_add_entities):
     coordinators = hass.data[DOMAIN][config_entry.entry_id]
-    dehumidifier_coordinators = [
-        c for c in coordinators.values() if c.device_type == "除湿机"
-    ]
     entities = [
         HisenseDehumidifierBinarySensor(coordinator, desc)
-        for coordinator in dehumidifier_coordinators
+        for coordinator in coordinators.values()
         for desc in DEHUMIDIFIER_BINARY_SENSOR_DESCRIPTIONS
     ]
     async_add_entities(entities)
