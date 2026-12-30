@@ -61,12 +61,20 @@ async def async_setup_entry(hass: core.HomeAssistant, entry: config_entries.Conf
             raise ConfigEntryNotReady("No supported Hisense dehumidifiers configured")
 
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     except BaseException:
         domain_data.pop(entry.entry_id, None)
         sessions.pop(entry.entry_id, None)
         _detach_session(session)
         raise
     return True
+
+
+async def _async_reload_entry(
+    hass: core.HomeAssistant, entry: config_entries.ConfigEntry
+) -> None:
+    """Reload the entry so updated notification options take effect."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: core.HomeAssistant, entry: config_entries.ConfigEntry) -> bool:

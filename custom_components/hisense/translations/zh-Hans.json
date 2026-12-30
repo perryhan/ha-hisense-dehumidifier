@@ -30,6 +30,22 @@
       "unknown": "发生未知错误"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "水箱满手机推送",
+        "description": "水箱满时默认向所有已注册的 Home Assistant Companion App 通知服务推送手机消息。你可以在下方关闭手机推送，或限定为部分通知服务。HA 内部持久通知始终显示。",
+        "data": {
+          "mobile_notify_enabled": "启用水箱满手机推送",
+          "mobile_notify_targets": "手机推送目标"
+        },
+        "data_description": {
+          "mobile_notify_enabled": "默认开启。关闭后将不再发送任何水箱满手机推送。",
+          "mobile_notify_targets": "可选。留空表示通知所有可用的 notify.mobile_app_* 服务；选择一个或多个通知服务时，只向这些手机或平板推送。"
+        }
+      }
+    }
+  },
   "device": {
     "hisense_dehumidifier": {
       "name": "海信除湿机"

@@ -30,6 +30,22 @@
       "unknown": "An unknown error occurred"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water tank mobile notifications",
+        "description": "A full water tank sends a mobile push to every registered Home Assistant Companion App notify service by default. You can turn mobile push off or limit it to selected services below. The notification inside Home Assistant is always shown.",
+        "data": {
+          "mobile_notify_enabled": "Enable mobile push notifications for a full water tank",
+          "mobile_notify_targets": "Mobile push targets"
+        },
+        "data_description": {
+          "mobile_notify_enabled": "On by default. Turn this off to stop all mobile push notifications for a full water tank.",
+          "mobile_notify_targets": "Optional. Leave empty to notify every available notify.mobile_app_* service. Select one or more services to send the alert only to those phones or tablets."
+        }
+      }
+    }
+  },
   "device": {
     "hisense_dehumidifier": {
       "name": "Hisense Dehumidifier"

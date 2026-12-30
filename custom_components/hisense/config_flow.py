@@ -1,13 +1,31 @@
 import logging
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import selector
-from .const import DOMAIN, CONF_USERNAME, CONF_PASSWORD
+from .const import (
+    CONF_MOBILE_NOTIFY_ENABLED,
+    CONF_MOBILE_NOTIFY_TARGETS,
+    CONF_PASSWORD,
+    CONF_USERNAME,
+    DEFAULT_MOBILE_NOTIFY_ENABLED,
+    DOMAIN,
+)
 from .pyhisenseapi import HiSenseLogin
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _notification_targets(value):
+    """Return normalized notify service names from stored or flow input."""
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, (list, tuple)):
+        return []
+    return list(dict.fromkeys(name for name in value if isinstance(name, str)))
+
 
 class HisenseConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -140,4 +158,71 @@ class HisenseConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="device",
             data_schema=data_schema,
             errors=errors,
+        )
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        """Return the options flow for water-tank mobile notifications."""
+        return HisenseOptionsFlow()
+
+
+class HisenseOptionsFlow(config_entries.OptionsFlow):
+    """Choose whether and where to push full-tank alerts to phones."""
+
+    async def async_step_init(self, user_input=None):
+        """Manage the water-tank mobile notification options."""
+        current = self.config_entry.options
+        current_targets = _notification_targets(
+            current.get(CONF_MOBILE_NOTIFY_TARGETS, [])
+        )
+
+        services = self.hass.services.async_services().get("notify", {})
+        available = sorted(
+            name
+            for name in services
+            if isinstance(name, str) and name.startswith("mobile_app_")
+        )
+        # Keep previously saved targets visible even if that phone is
+        # temporarily offline or its notify service has not loaded yet.
+        targets = sorted(
+            set(available)
+            | set(current_targets)
+        )
+        if user_input is not None:
+            enabled = bool(
+                user_input.get(
+                    CONF_MOBILE_NOTIFY_ENABLED, DEFAULT_MOBILE_NOTIFY_ENABLED
+                )
+            )
+            selected = _notification_targets(
+                user_input.get(CONF_MOBILE_NOTIFY_TARGETS, current_targets)
+            )
+            return self.async_create_entry(
+                title="",
+                data={
+                    CONF_MOBILE_NOTIFY_ENABLED: enabled,
+                    CONF_MOBILE_NOTIFY_TARGETS: selected,
+                },
+            )
+
+        schema = {
+            vol.Required(
+                CONF_MOBILE_NOTIFY_ENABLED,
+                default=bool(
+                    current.get(
+                        CONF_MOBILE_NOTIFY_ENABLED, DEFAULT_MOBILE_NOTIFY_ENABLED
+                    )
+                ),
+            ): selector.BooleanSelector(),
+        }
+        if targets:
+            schema[
+                vol.Optional(
+                    CONF_MOBILE_NOTIFY_TARGETS, default=list(current_targets)
+                )
+            ] = cv.multi_select({name: f"notify.{name}" for name in targets})
+
+        return self.async_show_form(
+            step_id="init", data_schema=vol.Schema(schema)
         )
